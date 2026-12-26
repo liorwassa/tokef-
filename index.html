@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <title>מעקב תוקף לחנות</title>
 <meta name="claude:search" content="אפליקציה בעברית למעקב אחר תאריכי תפוגה בחנות, עם תמונה לכל מוצר, חיפוש וסינון של פגי תוקף וקרובים לפוג. Store expiry date tracker with product photos.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -84,10 +85,13 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 #views [aria-pressed=true],#cats [aria-pressed=true]{background:#000;color:#fff}
 #grid button,#list li{border-top:1px solid #ddd;border-bottom:1px solid #ddd}#grid button{border:1px solid #ddd}#log p{border:1px solid #ddd}
 #auth{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:1rem;overflow:auto}#auth[hidden]{display:none}
-#af{width:min(24rem,100%)}#out{margin-inline-start:auto}
+#af{width:min(24rem,100%)}
+#alerts div{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border:2px solid var(--warn);border-radius:14px;padding:.5rem .7rem;margin-bottom:.5rem}#alerts .bad{border-color:var(--bad)}#alerts{max-height:14rem;overflow:auto}
+#pd button{width:100%;margin-bottom:.5rem}
 </style>
 </head>
 <body>
+<dialog id="pd"><h2>התראות לטלפון</h2><p id="pm">7 ימים לפני שמוצר פג תוקף.</p><button type="button" class="main" id="pon">הפעלת התראות</button><button type="button" id="ptest">שליחת התראת ניסיון</button><button type="button" onclick="this.closest('dialog').close()">סגירה</button></dialog>
 <div id="auth"><form id="af">
 <h1>מעקב תוקף</h1>
 <p id="am">התחברו לחנות שלכם</p>
@@ -97,7 +101,7 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 <button class="main" id="in">התחברות</button>
 <button type="button" id="up">חנות חדשה? הרשמה</button>
 </form></div>
-<header><div class="in"><div class="head"><button type="button" id="burger" aria-label="קטגוריות">☰</button><h1>מעקב תוקף</h1><button type="button" id="out">יציאה</button></div><div class="tabs" id="tabs"></div></div></header>
+<header><div class="in"><div class="head"><button type="button" id="burger" aria-label="קטגוריות">☰</button><h1>מעקב תוקף</h1><button type="button" id="bell" aria-label="התראות" style="margin-inline-start:auto">🔔</button><button type="button" id="out">יציאה</button></div><div class="tabs" id="tabs"></div></div></header>
 <main class="in">
 <form id="ai" hidden>
 <div id="top"><b>tupi, סוכן הצ׳אט שלכם</b><button type="button" id="close">למלאי ולקטלוג</button></div>
@@ -110,6 +114,7 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 <div class="bar"><button type="button" id="mbtn" aria-label="תפריט מוצרים">📋</button><input id="msg2" aria-label="הודעה" placeholder="כמות, מוצר ותוקף" autocomplete="off" required><button id="send" class="main">שליחה</button></div>
 </form>
 <button type="button" id="open" class="main" hidden><b dir="ltr">tupi</b>סוכן הצ׳אט שלכם</button>
+<div id="alerts"></div>
 <div id="views"><button type="button" id="vStock" aria-pressed="true">המלאי שלי</button><button type="button" id="vCat" aria-pressed="false">קטלוג</button></div>
 <div id="catView" hidden>
 <h2 id="ct">קטלוג</h2>
@@ -171,7 +176,7 @@ if(a==='הוזל'){it.sale=!it.sale}else{it.st=a==='נמכר'?'sold':'discarded'
 save();render()};
 acts.append(b)});
 li.append(pic,info,acts);$('list').append(li)});
-$('empty').textContent=show.length?'':items.length?'אין מוצרים שמתאימים לסינון.':'עדיין אין מוצרים. עברו ל"קטלוג" ובחרו את המוצר הראשון.';
+renderAlerts();$('empty').textContent=show.length?'':items.length?'אין מוצרים שמתאימים לסינון.':'עדיין אין מוצרים. עברו ל"קטלוג" ובחרו את המוצר הראשון.';
 }
 $('p').onchange=()=>{const file=$('p').files[0];if(!file)return;const r=new FileReader();
 r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);$('prev').src=photo;$('prev').hidden=false};
@@ -220,9 +225,31 @@ saved.set(x.id,{s:snap(x),x})}
 for(const [id,v] of saved)if(!items.some(x=>x.id===id)){must(await db.from('batches').update({status:v.x.st||'discarded'}).eq('id',id));saved.delete(id)}}
 function sync(){busy++;queue=queue.then(push).then(()=>{busy--},async()=>{busy--;toast('השמירה בענן נכשלה. טוען מחדש את הנתונים.');await load().catch(()=>{})})}
 async function load(){
-const rows=must(await db.from('batches').select('id,qty,expiry,on_sale,products(name)').eq('store_id',store).eq('branch_id',branch).eq('status','active'));
-items=rows.map(r=>({id:r.id,n:r.products.name,q:r.qty,d:r.expiry,sale:r.on_sale,img:imgOf(r.products.name)}));
+const rows=must(await db.from('batches').select('id,qty,expiry,on_sale,handled,products(name)').eq('store_id',store).eq('branch_id',branch).eq('status','active'));
+items=rows.map(r=>({id:r.id,n:r.products.name,q:r.qty,d:r.expiry,sale:r.on_sale,handled:r.handled,img:imgOf(r.products.name)}));
 known=new Set(items.map(x=>x.id));saved=new Map(items.map(x=>[x.id,{s:snap(x),x}]));render()}
+function renderAlerts(){
+const box=$('alerts');box.textContent='';
+items.forEach(x=>{const n=left(x.d),k=n<0?'expired':n===0?'day':'week';if(n>7||x.handled===k)return;
+const row=el('div','',n<=0?'bad':''),b=el('button','טופל');
+row.append(el('span',(n<0?'פג תוקף: ':n===0?'פג היום: ':n===1?'פג מחר: ':'עוד '+n+' ימים: ')+x.n+' ('+x.q+')'),b);
+b.onclick=async()=>{await queue;const{error}=await db.from('batches').update({handled:k}).eq('id',x.id);if(error)return toast('לא נשמר, נסו שוב.');x.handled=k;renderAlerts()};
+box.append(row)})}
+const fn=async action=>{const{data,error}=await db.functions.invoke('push',{body:{action}});if(error)throw error;return data};
+const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('bell').onclick=()=>$('pd').showModal();
+$('pon').onclick=async()=>{
+if(!supported){$('pm').textContent='באייפון: פתחו ב-Safari, לחצו שיתוף, "הוסף למסך הבית", ופתחו מהאייקון.';return}
+try{
+if(await Notification.requestPermission()!=='granted'){$('pm').textContent='לא ניתן אישור להתראות.';return}
+$('pm').textContent='רגע...';
+const{key}=await fn('key'),reg=await navigator.serviceWorker.ready;
+const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/'));
+const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
+must(await db.rpc('save_sub',{s:sub.toJSON()}));$('pm').textContent='ההתראות הופעלו במכשיר הזה.'}
+catch(e){$('pm').textContent='לא הצלחנו להפעיל: '+e.message}};
+$('ptest').onclick=async()=>{$('pm').textContent='שולח...';try{const r=await fn('test');$('pm').textContent=r.sent?'נשלחה. בדקו את ההתראות בטלפון.':'אין מכשיר רשום. לחצו קודם "הפעלת התראות".'}catch(e){$('pm').textContent='השליחה נכשלה: '+e.message}};
 async function enter(){
 try{
 let s=must(await db.from('stores').select('id').limit(1));
