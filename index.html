@@ -235,7 +235,7 @@ const row=el('div','',n<=0?'bad':''),b=el('button','טופל');
 row.append(el('span',(n<0?'פג תוקף: ':n===0?'פג היום: ':n===1?'פג מחר: ':'עוד '+n+' ימים: ')+x.n+' ('+x.q+')'),b);
 b.onclick=async()=>{await queue;const{error}=await db.from('batches').update({handled:k}).eq('id',x.id);if(error)return toast('לא נשמר, נסו שוב.');x.handled=k;renderAlerts()};
 box.append(row)})}
-const fn=async action=>{const{data,error}=await db.functions.invoke('push',{body:{action}});if(error)throw error;return data};
+const fn=async action=>{const{data,error}=await db.functions.invoke('smooth-function',{body:{action}});if(error)throw error;return data};
 const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('bell').onclick=()=>$('pd').showModal();
