@@ -98,11 +98,11 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 <p id="am">התחברו לחנות שלכם</p>
 <label>אימייל<input id="em" type="email" autocomplete="username" required></label>
 <label>סיסמה (לפחות 6 תווים)<input id="pw" type="password" minlength="6" autocomplete="current-password" required></label>
-<label id="snl" hidden>שם החנות<input id="sn" autocomplete="organization"></label>
+<label id="snl">שם החנות<input id="sn" autocomplete="organization"></label>
 <label id="phl" hidden>מספר טלפון<input id="ph" type="tel" autocomplete="tel" placeholder="050-0000000"></label>
 <button class="main" id="in">התחברות</button>
 <button type="button" id="up">חנות חדשה? הרשמה</button>
-<button type="button" id="back" hidden>יש לי חשבון, להתחברות</button>
+<button type="button" id="back" hidden>חזרה לדף הכניסה</button>
 </form></div>
 <header><div class="in"><div class="head"><button type="button" id="burger" aria-label="קטגוריות">☰</button><h1>מעקב תוקף</h1><button type="button" id="bell" aria-label="התראות" style="margin-inline-start:auto">🔔</button><button type="button" id="out">יציאה</button></div><div class="tabs" id="tabs"></div></div></header>
 <main class="in">
@@ -256,7 +256,7 @@ $('ptest').onclick=async()=>{$('pm').textContent='שולח...';try{const r=await
 async function enter(){
 try{
 let s=must(await db.from('stores').select('id').limit(1));
-if(!s.length){const name=$('sn').value.trim()||(await db.auth.getUser()).data.user.user_metadata.store_name||'החנות שלי';
+if(!s.length){const name=(await db.auth.getUser()).data.user.user_metadata.store_name||$('sn').value.trim()||'החנות שלי';
 must(await db.rpc('create_store',{store_name:name}));s=must(await db.from('stores').select('id').limit(1))}
 store=s[0].id;branch=must(await db.from('branches').select('id').eq('store_id',store).limit(1))[0].id;
 await load();$('auth').hidden=true}
@@ -264,17 +264,22 @@ catch(e){$('am').textContent='שגיאה בטעינת החנות: '+e.message}}
 async function sign(up){
 if(!$('af').reportValidity())return;
 const phone=$('ph').value.replace(/[\s-]/g,'');
-if(up&&!$('sn').value.trim()){$('am').textContent='כתבו את שם החנות כדי להירשם.';return}
+if(!$('sn').value.trim()){$('am').textContent='כתבו את שם החנות.';return}
 if(up&&!/^\+?\d{9,14}$/.test(phone)){$('am').textContent='כתבו מספר טלפון תקין.';return}
 $('am').textContent='רגע...';
 const cred={email:$('em').value.trim(),password:$('pw').value};
 const{data,error}=up?await db.auth.signUp({...cred,options:{data:{store_name:$('sn').value.trim(),phone}}}):await db.auth.signInWithPassword(cred);
 if(error){$('am').textContent='לא הצלחנו: '+error.message;return}
 if(!data.session){$('am').textContent='נשלח מייל אישור. אשרו אותו ואז התחברו.';return}
+const meta=(await db.auth.getUser()).data.user.user_metadata||{};
+if(up){await db.auth.signOut();const mail=cred.email;mode(false);$('em').value=mail;$('am').textContent='נרשמתם בהצלחה. התחברו עכשיו.';return}
+const row=await db.from('stores').select('name').limit(1);
+const name=(row.data&&row.data[0]&&row.data[0].name)||meta.store_name;
+if(name&&name.trim().toLowerCase()!==$('sn').value.trim().toLowerCase()){await db.auth.signOut();$('am').textContent='שם החנות לא תואם לחשבון.';return}
 await enter()}
 $('af').onsubmit=e=>{e.preventDefault();sign(joining)};
 let joining=false;
-const mode=j=>{joining=j;$('snl').hidden=$('phl').hidden=!j;$('in').hidden=j;$('up').textContent=j?'סיום הרשמה':'חנות חדשה? הרשמה';$('back').hidden=!j;$('am').textContent=j?'הרשמת חנות חדשה':'התחברו לחנות שלכם'};
+const mode=j=>{joining=j;$('phl').hidden=!j;$('in').hidden=j;$('up').textContent=j?'הרשמה':'חנות חדשה? הרשמה';$('back').hidden=!j;$('am').textContent=j?'הרשמת חנות חדשה':'התחברו לחנות שלכם';$('af').querySelector('h1').textContent=j?'הרשמה':'מעקב תוקף';$('af').reset()};
 $('up').onclick=()=>joining?sign(true):mode(true);$('back').onclick=()=>mode(false);
 $('out').onclick=async()=>{await queue;await db.auth.signOut();location.reload()};
 db.auth.getSession().then(({data})=>{if(data.session)enter()});
