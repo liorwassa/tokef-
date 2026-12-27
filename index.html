@@ -88,6 +88,7 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 #af{width:min(24rem,100%)}
 #alerts div{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border:2px solid var(--warn);border-radius:14px;padding:.5rem .7rem;margin-bottom:.5rem}#alerts .bad{border-color:var(--bad)}#alerts{max-height:14rem;overflow:auto}
 #pd button{width:100%;margin-bottom:.5rem}
+#snl[hidden],#phl[hidden],#in[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -97,9 +98,11 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 <p id="am">התחברו לחנות שלכם</p>
 <label>אימייל<input id="em" type="email" autocomplete="username" required></label>
 <label>סיסמה (לפחות 6 תווים)<input id="pw" type="password" minlength="6" autocomplete="current-password" required></label>
-<label>שם החנות (בהרשמה)<input id="sn"></label>
+<label id="snl" hidden>שם החנות<input id="sn" autocomplete="organization"></label>
+<label id="phl" hidden>מספר טלפון<input id="ph" type="tel" autocomplete="tel" placeholder="050-0000000"></label>
 <button class="main" id="in">התחברות</button>
 <button type="button" id="up">חנות חדשה? הרשמה</button>
+<button type="button" id="back" hidden>יש לי חשבון, להתחברות</button>
 </form></div>
 <header><div class="in"><div class="head"><button type="button" id="burger" aria-label="קטגוריות">☰</button><h1>מעקב תוקף</h1><button type="button" id="bell" aria-label="התראות" style="margin-inline-start:auto">🔔</button><button type="button" id="out">יציאה</button></div><div class="tabs" id="tabs"></div></div></header>
 <main class="in">
@@ -260,15 +263,19 @@ await load();$('auth').hidden=true}
 catch(e){$('am').textContent='שגיאה בטעינת החנות: '+e.message}}
 async function sign(up){
 if(!$('af').reportValidity())return;
+const phone=$('ph').value.replace(/[\s-]/g,'');
 if(up&&!$('sn').value.trim()){$('am').textContent='כתבו את שם החנות כדי להירשם.';return}
+if(up&&!/^\+?\d{9,14}$/.test(phone)){$('am').textContent='כתבו מספר טלפון תקין.';return}
 $('am').textContent='רגע...';
 const cred={email:$('em').value.trim(),password:$('pw').value};
-const{data,error}=up?await db.auth.signUp({...cred,options:{data:{store_name:$('sn').value.trim()}}}):await db.auth.signInWithPassword(cred);
+const{data,error}=up?await db.auth.signUp({...cred,options:{data:{store_name:$('sn').value.trim(),phone}}}):await db.auth.signInWithPassword(cred);
 if(error){$('am').textContent='לא הצלחנו: '+error.message;return}
 if(!data.session){$('am').textContent='נשלח מייל אישור. אשרו אותו ואז התחברו.';return}
 await enter()}
-$('af').onsubmit=e=>{e.preventDefault();sign(false)};
-$('up').onclick=()=>sign(true);
+$('af').onsubmit=e=>{e.preventDefault();sign(joining)};
+let joining=false;
+const mode=j=>{joining=j;$('snl').hidden=$('phl').hidden=!j;$('in').hidden=j;$('up').textContent=j?'סיום הרשמה':'חנות חדשה? הרשמה';$('back').hidden=!j;$('am').textContent=j?'הרשמת חנות חדשה':'התחברו לחנות שלכם'};
+$('up').onclick=()=>joining?sign(true):mode(true);$('back').onclick=()=>mode(false);
 $('out').onclick=async()=>{await queue;await db.auth.signOut();location.reload()};
 db.auth.getSession().then(({data})=>{if(data.session)enter()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store&&!busy)load().catch(()=>{})});
