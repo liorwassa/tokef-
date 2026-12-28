@@ -89,6 +89,69 @@ header{border-bottom:1px solid #ccc;box-shadow:none}.tabs button,#burger{border:
 #alerts div{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border:2px solid var(--warn);border-radius:14px;padding:.5rem .7rem;margin-bottom:.5rem}#alerts .bad{border-color:var(--bad)}#alerts{max-height:14rem;overflow:auto}
 #pd button{width:100%;margin-bottom:.5rem}
 #snl[hidden],#phl[hidden],#in[hidden]{display:none}
+
+/* design: green */
+:root:root{color-scheme:light;--bg:#f4f6f5;--card:#fff;--ink:#14201c;--mute:#5d6b66;--line:#e2e7e5;--head:#0f4c3a;--onhead:#fff;--go:#0f4c3a;--on:#fff;--bad:#b4232c;--warn:#8a5300;--ok:#16704f}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1{letter-spacing:-.01em}h2{font-size:1.1rem}
+input,select{font-size:16px;min-height:3rem;border:1px solid var(--line);border-radius:14px;background-color:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--go);box-shadow:0 0 0 4px #0f4c3a1f}
+#em,#pw,#sn,#ph,#s{background-repeat:no-repeat;background-position:right .9rem center;background-size:1.25rem;padding-right:2.8rem}
+#em{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%230f4c3a%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22m4%207%208%206%208-6%22/%3E%3C/svg%3E")}#pw{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%230f4c3a%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%2210%22%20width%3D%2216%22%20height%3D%2210%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M8%2010V7a4%204%200%200%201%208%200v3%22/%3E%3C/svg%3E")}#sn{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%230f4c3a%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2010v10h16V10M3%2010l2-6h14l2%206a3%203%200%200%201-6%200%203%203%200%200%201-6%200%203%203%200%200%201-6%200M10%2020v-5h4v5%22/%3E%3C/svg%3E")}#ph{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%230f4c3a%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%222.5%22%20width%3D%2212%22%20height%3D%2219%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M11%2018h2%22/%3E%3C/svg%3E")}#s{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%230f4c3a%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22m20%2020-4-4%22/%3E%3C/svg%3E")}
+button{border-radius:14px;min-height:2.75rem;transition:transform .15s,box-shadow .2s,background-color .2s}button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #0f4c3a55;outline-offset:2px}
+.main{background:var(--go);color:#fff;border:0;font-weight:600;box-shadow:0 6px 16px #0f4c3a33}
+#auth{background:linear-gradient(180deg,#0f4c3a 0,#14604a 34%,var(--bg) 34%);place-items:start center;padding:calc(2rem + env(safe-area-inset-top,0px)) 1rem 2rem}
+#af{display:grid;gap:.85rem;width:min(25rem,100%);margin:auto;background:#fff;border:0;border-radius:28px;padding:1.6rem 1.3rem;box-shadow:0 20px 50px #08271d29;animation:up .4s ease-out}
+#af::before{content:"";justify-self:center;width:76px;height:76px;border-radius:22px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224.5%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M8%202.5v4M16%202.5v4M3%2010h18M8.5%2015l2.5%202.5%204.5-4.5%22/%3E%3C/svg%3E") center/44px no-repeat,linear-gradient(145deg,#1b6b52,#0b3a2c);box-shadow:0 10px 24px #0f4c3a40}
+#af h1{margin:0;text-align:center;font-size:1.75rem}
+#af h1::after{content:"ניהול תאריכי תפוגה לחנות, פשוט ובזמן";display:block;font-size:.95rem;font-weight:400;color:var(--mute);margin-top:.3rem;letter-spacing:0}
+#am{margin:0;text-align:center;font-weight:600;color:var(--go)}
+#af label{font-size:.9rem;font-weight:600;display:grid;gap:.3rem}#af label[hidden]{display:none}
+#in{min-height:3.2rem}#up{background:transparent;border:0;color:var(--go);font-weight:600}#back{background:var(--bg);border:0}
+#up:only-of-type,#af #up:not(:hover){text-underline-offset:4px}
+header{background:linear-gradient(155deg,#14604a,#0b3a2c);color:#fff;border:0;border-radius:0 0 28px 28px;box-shadow:0 10px 28px #08271d2e}
+#burger,#bell,#out{background:#ffffff1c;border:0;color:#fff;min-width:2.75rem;font-size:1rem}
+.tabs button{background:#ffffff14;border:1px solid #ffffff26;color:#fff;border-radius:18px}
+.tabs [aria-pressed=true]{background:#fff;color:#0f4c3a;box-shadow:0 8px 18px #00000026}
+#views{background:#e8ecea;border:0}#views [aria-pressed=true]{background:#fff;color:var(--go);box-shadow:0 3px 10px #08271d1a}
+#list{gap:.85rem}#list li{border:1px solid var(--line);border-inline-start:5px solid var(--ok);border-radius:20px;box-shadow:0 4px 16px #08271d0d;animation:up .3s ease-out}
+#list li.bad{border-inline-start-color:var(--bad)}#list li.warn{border-inline-start-color:var(--warn)}
+#list .tag{border:0;background:#e6f2ed}#list .bad .tag{background:#fbe9ea}#list .warn .tag{background:#fdf1dd}
+.acts button{background:var(--bg);border:0;font-weight:600}
+#cats [aria-pressed=true]{background:var(--go);color:#fff}
+#grid button{border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 16px #08271d0d;padding:.5rem .5rem .7rem}
+#grid button::after{content:"+ הוספה";display:block;background:#e6f2ed;color:var(--go);border-radius:10px;padding:.3rem;font-size:.8rem}
+#add{background:#fff;color:var(--go);border:1.5px solid var(--go)}
+#alerts div{background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--warn);border-radius:16px;box-shadow:0 4px 14px #08271d0d}#alerts .bad{border-inline-start-color:var(--bad)}
+#alerts button{background:#e6f2ed;border:0;color:var(--go);font-weight:600;white-space:nowrap}
+dialog{border:0;border-radius:24px;box-shadow:0 24px 60px #08271d40}dialog::backdrop{background:#08271d80;backdrop-filter:blur(3px)}
+#side{border-radius:24px 0 0 24px}
+#empty{text-align:center;color:var(--mute);padding:2rem 1rem}
+#toast{background:#14201c;color:#fff;border-radius:16px}#toast button{color:#fff}
+#af #in[hidden]~#up{background:var(--go);color:#fff;min-height:3.2rem;box-shadow:0 6px 16px #0f4c3a33}
+/* inner cards */
+#list li{grid-template-columns:104px 1fr;gap:.9rem;padding:.8rem;border:0;border-radius:24px;box-shadow:0 8px 24px #08271d14}
+#list .pic{width:104px;height:116px;border-radius:18px;background:var(--bg);padding:.35rem;mix-blend-mode:multiply}
+#list li>div:nth-child(2){display:flex;flex-wrap:wrap;align-content:center;gap:.35rem;min-width:0}
+#list h2{width:100%;font-size:1rem;line-height:1.3}
+#list .tag{width:100%;margin:0;padding:0;background:none!important;font-size:1.25rem;font-weight:800}
+#list small{background:var(--bg);border-radius:99px;padding:.15rem .6rem;font-size:.78rem}
+#list .bad .pic,#list .warn .pic{box-shadow:inset 0 0 0 2px currentColor}#list .bad .pic{color:var(--bad)}#list .warn .pic{color:var(--warn)}
+.acts{border-top:1px solid var(--line);padding-top:.7rem}
+.acts button:nth-child(1){background:var(--go);color:#fff}.acts button:nth-child(2){background:#fdf1dd;color:#7a4600}.acts button:nth-child(3){background:#fbe9ea;color:var(--bad)}
+#alerts{max-height:15rem;padding:.1rem}
+#alerts div{border:0;border-radius:18px;background:#fff7e8;box-shadow:none;padding:.6rem;justify-content:flex-start}
+#alerts div::before{content:"";flex:none;width:2.6rem;height:2.6rem;border-radius:14px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238a5300%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2016v-5a6%206%200%200%201%2012%200v5l2%202H4zM10%2021h4%22/%3E%3C/svg%3E") center/1.35rem no-repeat,#fff}
+#alerts .bad{background:#fdeeee}#alerts span{flex:1;font-size:.88rem;font-weight:600;line-height:1.35}
+#alerts button{background:#fff;min-height:2.4rem;font-size:.85rem}
+#ct{margin:.4rem 0 0;font-size:1.3rem}
+#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem}
+#grid button{border:0;border-radius:24px;padding:.55rem;gap:.55rem;box-shadow:0 8px 24px #08271d14;justify-content:flex-start}
+#grid img{background:#fff;box-shadow:inset 0 0 40px #08271d0d;border-radius:18px;padding:.6rem;height:auto}
+#grid button::after{margin-top:auto;background:var(--go);color:#fff;border-radius:14px;padding:.55rem;font-size:.9rem}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -207,7 +270,10 @@ $('s').oninput=render;
 $('days').onchange=()=>{save();render()};
 document.addEventListener('visibilitychange',render);
 render();
-const db=window.supabase.createClient('https://dqqwxybwsulopvzgpltg.supabase.co','sb_publishable_hvkSh1aX9QutgNo04dPLzQ_GMG9nn8X');
+if(!window.supabase){$('am').textContent='אין חיבור לשרת. בדקו את האינטרנט ופתחו מחדש.';}
+const oops=m=>{toast('תקלה: '+m)};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const timedFetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
+const db=window.supabase.createClient('https://dqqwxybwsulopvzgpltg.supabase.co','sb_publishable_hvkSh1aX9QutgNo04dPLzQ_GMG9nn8X',{global:{fetch:timedFetch},auth:{lock:async(name,wait,run)=>run()}});
 let store=null,branch=null,saved=new Map(),known=new Set(),queue=Promise.resolve(),busy=0;
 const must=r=>{if(r.error)throw r.error;return r.data};
 const snap=x=>JSON.stringify([+x.q,x.d,!!x.sale]);
@@ -247,7 +313,7 @@ if(!supported){$('pm').textContent='באייפון: פתחו ב-Safari, לחצו
 try{
 if(await Notification.requestPermission()!=='granted'){$('pm').textContent='לא ניתן אישור להתראות.';return}
 $('pm').textContent='רגע...';
-const{key}=await fn('key'),reg=await navigator.serviceWorker.ready;
+const{key}=await fn('key'),reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('סגרו את האפליקציה ופתחו מחדש')),10000))]);
 const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/'));
 const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
 must(await db.rpc('save_sub',{s:sub.toJSON()}));$('pm').textContent='ההתראות הופעלו במכשיר הזה.'}
@@ -260,8 +326,13 @@ if(!s.length){const name=(await db.auth.getUser()).data.user.user_metadata.store
 must(await db.rpc('create_store',{store_name:name}));s=must(await db.from('stores').select('id').limit(1))}
 store=s[0].id;branch=must(await db.from('branches').select('id').eq('store_id',store).limit(1))[0].id;
 await load();$('auth').hidden=true}
-catch(e){$('am').textContent='שגיאה בטעינת החנות: '+e.message}}
+catch(e){$('am').textContent=/abort|fetch|load failed/i.test(e.message)?'השרת לא עונה. בדקו את האינטרנט ולחצו שוב על התחברות.':'שגיאה בטעינת החנות: '+e.message}}
+let working=false;
 async function sign(up){
+if(working)return;working=true;$('af').style.opacity=.6;
+try{await signInner(up)}catch(e){$('am').textContent='אין תגובה מהשרת. בדקו את האינטרנט ונסו שוב.'}
+finally{working=false;$('af').style.opacity=''}}
+async function signInner(up){
 if(!$('af').reportValidity())return;
 const phone=$('ph').value.replace(/[\s-]/g,'');
 if(!$('sn').value.trim()){$('am').textContent='כתבו את שם החנות.';return}
@@ -282,7 +353,7 @@ let joining=false;
 const mode=j=>{joining=j;$('phl').hidden=!j;$('in').hidden=j;$('up').textContent=j?'הרשמה':'חנות חדשה? הרשמה';$('back').hidden=!j;$('am').textContent=j?'הרשמת חנות חדשה':'התחברו לחנות שלכם';$('af').querySelector('h1').textContent=j?'הרשמה':'מעקב תוקף';$('af').reset()};
 $('up').onclick=()=>joining?sign(true):mode(true);$('back').onclick=()=>mode(false);
 $('out').onclick=async()=>{await queue;await db.auth.signOut();location.reload()};
-db.auth.getSession().then(({data})=>{if(data.session)enter()});
+db.auth.getSession().then(({data})=>{if(data.session){$('am').textContent='טוען את החנות...';enter()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store&&!busy)load().catch(()=>{})});
 (async()=>{
 let sample=null;try{sample=await window.claude.use('sample')}catch(e){}
