@@ -150,12 +150,18 @@ dialog{border:0;border-radius:24px;box-shadow:0 24px 60px #08271d40}dialog::back
 #grid button{border:0;border-radius:24px;padding:.55rem;gap:.55rem;box-shadow:0 8px 24px #08271d14;justify-content:flex-start}
 #grid img{background:#fff;box-shadow:inset 0 0 40px #08271d0d;border-radius:18px;padding:.6rem;height:auto}
 #grid button::after{margin-top:auto;background:var(--go);color:#fff;border-radius:14px;padding:.55rem;font-size:.9rem}
+#side{position:fixed;inset:0;margin:0;width:auto;height:auto;max-height:none;border-radius:0;z-index:25;background:#08271d80;padding:0}
+#side[hidden]{display:none}
+#side nav{position:absolute;top:0;bottom:0;right:0;width:min(17rem,82vw);background:#fff;overflow:auto;border-radius:24px 0 0 24px;padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+#side nav>button{width:100%}
+#burger{position:relative;z-index:2;cursor:pointer}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <dialog id="pd"><h2>התראות לטלפון</h2><p id="pm">7 ימים לפני שמוצר פג תוקף.</p><button type="button" class="main" id="pon">הפעלת התראות</button><button type="button" id="ptest">שליחת התראת ניסיון</button><button type="button" onclick="this.closest('dialog').close()">סגירה</button></dialog>
+<div id="side" hidden><nav><h2>קטגוריות</h2><div id="cats"></div><button type="button" id="sclose">סגירה</button></nav></div>
 <div id="auth"><form id="af">
 <h1>מעקב תוקף</h1>
 <p id="am">התחברו לחנות שלכם</p>
@@ -185,7 +191,7 @@ dialog{border:0;border-radius:24px;box-shadow:0 24px 60px #08271d40}dialog::back
 <div id="catView" hidden>
 <h2 id="ct">קטלוג</h2>
 <p><small>לחצו על מוצר כדי לרשום כמות ותוקף</small></p>
-<dialog id="side"><h2>קטגוריות</h2><div id="cats"></div><button type="button" onclick="this.closest('dialog').close()">סגירה</button></dialog>
+
 <div id="grid"></div>
 <p id="none" hidden>עדיין אין מוצרים בקטגוריה הזו.</p>
 <button id="add" class="main">+ מוצר שלא בקטלוג</button>
@@ -255,7 +261,7 @@ const catOf=c=>c.k||(c.n.startsWith('קוקה')?'שתייה':'חטיפים');
 let group=CATS[0];
 function drawGrid(){
 $('cats').textContent='';$('grid').textContent='';
-CATS.forEach(k=>{const b=el('button',k+' ('+CATALOG.filter(c=>catOf(c)===k).length+')');b.setAttribute('aria-pressed',k===group);b.onclick=()=>{group=k;drawGrid();$('side').close();$('ct').scrollIntoView()};$('cats').append(b)});
+CATS.forEach(k=>{const b=el('button',k+' ('+CATALOG.filter(c=>catOf(c)===k).length+')');b.setAttribute('aria-pressed',k===group);b.onclick=()=>{group=k;drawGrid();$('side').hidden=true;$('ct').scrollIntoView()};$('cats').append(b)});
 $('ct').textContent='קטלוג: '+group;
 CATALOG.forEach((c,i)=>{if(catOf(c)!==group)return;const b=el('button'),im=el('img');im.src=c.img;im.alt='';b.append(im,c.n);b.onclick=()=>{reset();$('cat').value=i;$('cat').onchange();$('dlg').showModal()};$('grid').append(b)});
 $('none').hidden=$('grid').children.length>0}
@@ -263,7 +269,8 @@ drawGrid();
 const view=v=>{$('catView').hidden=v!=='cat';$('stockView').hidden=v==='cat';$('vCat').setAttribute('aria-pressed',v==='cat');$('vStock').setAttribute('aria-pressed',v!=='cat')};
 $('vCat').onclick=()=>view('cat');$('vStock').onclick=()=>view('stock');
 $('cats').addEventListener('click',()=>view('cat'));$('tabs').addEventListener('click',()=>view('stock'));
-$('burger').onclick=()=>$('side').showModal();
+$('burger').onclick=()=>{$('side').hidden=false};
+$('side').onclick=e=>{if(e.target.id==='side'||e.target.id==='sclose')$('side').hidden=true};
 $('f').onsubmit=e=>{e.preventDefault();items.push({n:$('n').value.trim(),d:$('d').value,q:$('q').value,img:photo});$('dlg').close();filter='all';save();render()};
 $('undo').onclick=()=>{if(last){last();save();render()}$('toast').hidden=true};
 $('s').oninput=render;
