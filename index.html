@@ -155,6 +155,18 @@ dialog{border:0;border-radius:24px;box-shadow:0 24px 60px #08271d40}dialog::back
 #side nav{position:absolute;top:0;bottom:0;right:0;width:min(17rem,82vw);background:#fff;overflow:auto;border-radius:24px 0 0 24px;padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
 #side nav>button{width:100%}
 #burger{position:relative;z-index:2;cursor:pointer}
+#views{grid-template-columns:repeat(3,1fr)}#views button{padding:.55rem .2rem;font-size:.92rem}
+#invView[hidden]{display:none}
+#isub{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem}#isub button{flex:1 0 auto;font-size:.9rem}#isub [aria-pressed=true]{background:var(--go);color:#fff}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 24px #08271d14;padding:.7rem;margin-bottom:.7rem;display:grid;grid-template-columns:56px 1fr auto;gap:.7rem;align-items:center}
+.card img,.card .ph{width:56px;height:56px;border-radius:12px;object-fit:contain;display:grid;place-items:center}
+.card h3{margin:0;font-size:.95rem;line-height:1.3}.card strong{font-size:1.35rem;color:var(--go);text-align:center}.card strong small{font-size:.7rem;font-weight:400}.card.low strong{color:var(--bad)}
+.card .row{grid-column:1/-1;display:flex;gap:.4rem;align-items:center;border-top:1px solid var(--line);padding-top:.6rem;flex-wrap:wrap}
+.card .row input{width:4.2rem;min-height:2.6rem;text-align:center;padding:.3rem}.card .row label{display:flex;gap:.3rem;align-items:center;font-size:.85rem;margin-inline-start:auto}
+.card .row button{font-size:.9rem;min-height:2.6rem;border:0;background:#e6f2ed;color:var(--go);font-weight:600}
+#share{display:block;width:100%;padding:.8rem;margin-top:.3rem}
+.imp{background:#fff;border-radius:18px;box-shadow:0 8px 24px #08271d14;padding:.7rem;margin-bottom:.6rem;display:grid;gap:.4rem}
+.imp select{width:100%}#impfile{width:100%}#impgo{display:block;width:100%;padding:.8rem;margin-bottom:.8rem}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -187,7 +199,8 @@ dialog{border:0;border-radius:24px;box-shadow:0 24px 60px #08271d40}dialog::back
 </form>
 <button type="button" id="open" class="main" hidden><b dir="ltr">tupi</b>סוכן הצ׳אט שלכם</button>
 <div id="alerts"></div>
-<div id="views"><button type="button" id="vStock" aria-pressed="true">המלאי שלי</button><button type="button" id="vCat" aria-pressed="false">קטלוג</button></div>
+<div id="views"><button type="button" id="vStock" aria-pressed="true">המלאי שלי</button><button type="button" id="vCat" aria-pressed="false">קטלוג</button><button type="button" id="vInv" aria-pressed="false">ניהול מלאי</button></div>
+<div id="invView" hidden><div id="isub"></div><div id="ibody"></div></div>
 <div id="catView" hidden>
 <h2 id="ct">קטלוג</h2>
 <p><small>לחצו על מוצר כדי לרשום כמות ותוקף</small></p>
@@ -248,7 +261,7 @@ if(a==='הוזל'){it.sale=!it.sale}else{it.st=a==='נמכר'?'sold':'discarded'
 save();render()};
 acts.append(b)});
 li.append(pic,info,acts);$('list').append(li)});
-renderAlerts();$('empty').textContent=show.length?'':items.length?'אין מוצרים שמתאימים לסינון.':'עדיין אין מוצרים. עברו ל"קטלוג" ובחרו את המוצר הראשון.';
+renderAlerts();if(!$('invView').hidden)drawInv();$('empty').textContent=show.length?'':items.length?'אין מוצרים שמתאימים לסינון.':'עדיין אין מוצרים. עברו ל"קטלוג" ובחרו את המוצר הראשון.';
 }
 $('p').onchange=()=>{const file=$('p').files[0];if(!file)return;const r=new FileReader();
 r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);$('prev').src=photo;$('prev').hidden=false};
@@ -266,7 +279,8 @@ $('ct').textContent='קטלוג: '+group;
 CATALOG.forEach((c,i)=>{if(catOf(c)!==group)return;const b=el('button'),im=el('img');im.src=c.img;im.alt='';b.append(im,c.n);b.onclick=()=>{reset();$('cat').value=i;$('cat').onchange();$('dlg').showModal()};$('grid').append(b)});
 $('none').hidden=$('grid').children.length>0}
 drawGrid();
-const view=v=>{$('catView').hidden=v!=='cat';$('stockView').hidden=v==='cat';$('vCat').setAttribute('aria-pressed',v==='cat');$('vStock').setAttribute('aria-pressed',v!=='cat')};
+const view=v=>{[['stock','stockView','vStock'],['cat','catView','vCat'],['inv','invView','vInv']].forEach(([k,box,btn])=>{$(box).hidden=v!==k;$(btn).setAttribute('aria-pressed',v===k)})};
+$('vInv').onclick=()=>{view('inv');loadInv()};
 $('vCat').onclick=()=>view('cat');$('vStock').onclick=()=>view('stock');
 $('cats').addEventListener('click',()=>view('cat'));$('tabs').addEventListener('click',()=>view('stock'));
 $('burger').onclick=()=>{$('side').hidden=false};
@@ -301,9 +315,144 @@ saved.set(x.id,{s:snap(x),x})}
 for(const [id,v] of saved)if(!items.some(x=>x.id===id)){must(await db.from('batches').update({status:v.x.st||'discarded'}).eq('id',id));saved.delete(id)}}
 function sync(){busy++;queue=queue.then(push).then(()=>{busy--},async()=>{busy--;toast('השמירה בענן נכשלה. טוען מחדש את הנתונים.');await load().catch(()=>{})})}
 async function load(){
-const rows=must(await db.from('batches').select('id,qty,expiry,on_sale,handled,products(name)').eq('store_id',store).eq('branch_id',branch).eq('status','active'));
-items=rows.map(r=>({id:r.id,n:r.products.name,q:r.qty,d:r.expiry,sale:r.on_sale,handled:r.handled,img:imgOf(r.products.name)}));
+const rows=must(await db.from('batches').select('id,qty,expiry,on_sale,handled,created_at,products(name)').eq('store_id',store).eq('branch_id',branch).eq('status','active'));
+items=rows.map(r=>({id:r.id,n:r.products.name,q:r.qty,d:r.expiry,sale:r.on_sale,handled:r.handled,c:r.created_at,img:imgOf(r.products.name)}));
 known=new Set(items.map(x=>x.id));saved=new Map(items.map(x=>[x.id,{s:snap(x),x}]));render()}
+// ניהול מלאי ודוחות
+let inv={products:[],moves:[],err:'',ready:false},tab='qty';
+const TABS=[['qty','כמויות'],['order','להזמנה'],['top','הנמכרים ביותר'],['slow','לא נמכרים'],['waste','פחת'],['imp','ייבוא מכירות']];
+async function loadInv(){
+if(!store)return;
+try{await queue;
+const all=async q=>{const out=[];for(let i=0;;i+=1000){const r=must(await q().range(i,i+999));out.push(...r);if(r.length<1000)return out}};
+const since=new Date(Date.now()-30*864e5).toISOString();
+const products=await all(()=>db.from('products').select('id,name,min_qty').eq('store_id',store).order('id'));
+const moves=await all(()=>db.from('stock_moves').select('product_id,qty,kind').eq('store_id',store).eq('branch_id',branch).gte('at',since).order('id'));
+inv={products,moves,err:'',ready:true}}
+catch(e){inv.ready=false;inv.err=/min_qty|stock_moves/.test(e.message)?'צריך להפעיל את ניהול המלאי: הריצו את הקובץ 003_inventory.sql ב-Supabase.':'לא הצלחנו לטעון את הנתונים. בדקו את האינטרנט ולחצו שוב על "ניהול מלאי".'}
+drawInv()}
+const stockOf=n=>items.filter(x=>x.n===n&&left(x.d)>=0).reduce((s,x)=>s+ +x.q,0);
+const soldOf=(id,k)=>inv.moves.filter(m=>m.product_id===id&&m.kind===k).reduce((s,m)=>s+m.qty,0);
+function sell(name,count){
+const have=stockOf(name);
+if(!Number.isInteger(count)||count<1)return toast('כתבו כמה יחידות נמכרו.');
+if(count>have)return toast('במלאי יש רק '+have+' יחידות בתוקף.');
+const changed=[];let need=count;
+items.filter(x=>x.n===name&&left(x.d)>=0).sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{
+if(!need)return;const q=+x.q,take=Math.min(q,need);need-=take;changed.push({x,q});
+if(take===q){x.st='sold';items.splice(items.indexOf(x),1)}else x.q=q-take});
+const after=()=>queue.then(loadInv);
+toast('נרשמה מכירה: '+count+' × '+name,()=>{changed.forEach(({x,q})=>{const cur=items.find(i=>i.id===x.id);if(cur)cur.q=q;else{x.q=q;items.push(x)}});setTimeout(after)});
+save();render();after()}
+function card(p,num,unit,sub){
+const c=el('div','','card'),src=imgOf(p.name);let pic;
+if(src){pic=el('img');pic.src=src;pic.alt=''}else pic=el('div','📦','ph');
+const mid=el('div');mid.append(el('h3',p.name));if(sub)mid.append(el('small',sub));
+const big=el('strong',String(num));big.append(el('small',unit));c.append(pic,mid,big);return c}
+function drawInv(){
+$('isub').textContent='';
+TABS.forEach(([k,label])=>{const b=el('button',label);b.setAttribute('aria-pressed',k===tab);b.onclick=()=>{tab=k;drawInv()};$('isub').append(b)});
+const box=$('ibody');
+if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='file')return;
+box.textContent='';
+const note=t=>box.append(el('p',t));
+if(inv.err)return note(inv.err);
+if(!inv.ready)return note('טוען...');
+const low=inv.products.filter(p=>p.min_qty>0&&stockOf(p.name)<p.min_qty);
+if(tab==='qty'){
+const list=inv.products.filter(p=>p.min_qty>0||items.some(x=>x.n===p.name)).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+if(!list.length)return note('אין עדיין מוצרים במלאי. הוסיפו מוצרים מהקטלוג.');
+list.forEach(p=>{const n=stockOf(p.name),expired=items.filter(x=>x.n===p.name&&left(x.d)<0).reduce((s,x)=>s+ +x.q,0);
+const c=card(p,n,'יחידות',expired?'ועוד '+expired+' פגי תוקף':'');if(p.min_qty>0&&n<p.min_qty)c.classList.add('low');
+const row=el('div','','row'),q=el('input'),sold=el('button','נמכרו'),add=el('button','+ הגיעה סחורה'),lab=el('label','מינימום'),min=el('input');
+q.type=min.type='number';q.inputMode=min.inputMode='numeric';q.min=1;q.value=1;min.min=0;min.value=p.min_qty;q.setAttribute('aria-label','כמה נמכרו');
+sold.onclick=()=>{q.blur();sell(p.name,+q.value)};
+add.onclick=()=>{reset();const i=CATALOG.findIndex(c=>c.n===p.name);if(i>-1){$('cat').value=i;$('cat').onchange()}else $('n').value=p.name;$('dlg').showModal()};
+min.onchange=async()=>{const v=Math.max(0,Math.round(+min.value)||0);const{error}=await db.from('products').update({min_qty:v}).eq('id',p.id);if(error)return toast('לא נשמר, נסו שוב.');p.min_qty=v;min.blur();toast('המינימום נשמר');drawInv()};
+lab.append(min);row.append(q,sold,add,lab);c.append(row);box.append(c)})}
+if(tab==='order'){
+if(!low.length)return note('אין מה להזמין כרגע. קובעים מינימום לכל מוצר בלשונית "כמויות".');
+low.forEach(p=>box.append(card(p,p.min_qty-stockOf(p.name),'חסרות','במלאי '+stockOf(p.name)+', מינימום '+p.min_qty)));
+const b=el('button','שליחת הרשימה בוואטסאפ','main');b.id='share';
+b.onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('הזמנה:\n'+low.map(p=>p.name+' – '+(p.min_qty-stockOf(p.name))).join('\n')),'_blank');box.append(b)}
+if(tab==='top'||tab==='waste'){
+const k=tab==='top'?'sale':'waste',list=inv.products.map(p=>[p,soldOf(p.id,k)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+note('30 הימים האחרונים');
+if(!list.length)return note(k==='sale'?'עדיין לא נרשמו מכירות.':'לא נזרקו מוצרים.');
+list.slice(0,20).forEach(([p,n],i)=>box.append(card(p,n,k==='sale'?'נמכרו':'נזרקו',k==='sale'?'מקום '+(i+1):'')))}
+if(tab==='imp')drawImport(box,note);
+if(tab==='slow'){
+note('מוצרים שיש במלאי ולא נרשמה להם מכירה ב-30 הימים האחרונים');
+const age=p=>Math.max(0,...items.filter(x=>x.n===p.name&&x.c).map(x=>Math.floor((Date.now()-new Date(x.c))/864e5)));
+const list=inv.products.filter(p=>stockOf(p.name)>0&&!soldOf(p.id,'sale')).map(p=>[p,age(p)]).sort((a,b)=>b[1]-a[1]);
+if(!list.length)return note('אין כאלה.');
+list.forEach(([p,d])=>box.append(card(p,stockOf(p.name),'יחידות',d<1?'נוסף היום':d===1?'במלאי יום אחד':'במלאי '+d+' ימים')))}
+}
+// ייבוא דוח מכירות (xlsx) מהקופה
+let rep=null;
+async function unzip(buf){
+const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),files={};
+let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+if(e<0)throw new Error('זה לא קובץ Excel (xlsx).');
+let o=v.getUint32(e+16,true);
+for(let i=v.getUint16(e+10,true);i>0;i--){
+const method=v.getUint16(o+10,true),size=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),local=v.getUint32(o+42,true);
+const name=dec.decode(u.subarray(o+46,o+46+nl)),start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true),data=u.subarray(start,start+size);
+files[name]=async()=>method?dec.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):dec.decode(data);
+o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
+return files}
+async function readReport(buf){
+const f=await unzip(buf),xml=s=>new DOMParser().parseFromString(s,'application/xml');
+const shared=f['xl/sharedStrings.xml']?[...xml(await f['xl/sharedStrings.xml']()).getElementsByTagName('si')].map(x=>x.textContent):[];
+const sheet=f['xl/worksheets/sheet1.xml'];if(!sheet)throw new Error('לא נמצא גיליון בקובץ.');
+const rows=[...xml(await sheet()).getElementsByTagName('row')].map(r=>{const o={};[...r.getElementsByTagName('c')].forEach(c=>{const col=c.getAttribute('r').replace(/\d/g,''),type=c.getAttribute('t'),val=(c.getElementsByTagName(type==='inlineStr'?'is':'v')[0]||{}).textContent||'';o[col]=type==='s'?shared[+val]:val});return o});
+const h=rows.findIndex(r=>Object.values(r).includes('ברקוד'));
+const col=name=>Object.keys(rows[h]||{}).find(k=>rows[h][k].trim()===name);
+const bc=col('ברקוד'),nm=col('תיאור פריט'),qt=col('כמות פריטים שנמכרו');
+if(h<0||!nm||!qt)throw new Error('חסרות בדוח העמודות "ברקוד", "תיאור פריט" ו"כמות פריטים שנמכרו".');
+const m=rows.slice(0,h).map(r=>Object.values(r).join(' ')).join(' ').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\D+?(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+if(!m)throw new Error('לא מצאתי תאריך בדוח.');
+const iso=(d,mo,y)=>y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0'),from=iso(m[1],m[2],m[3]),to=iso(m[4],m[5],m[6]);
+if(from!==to)throw new Error('הדוח מכסה כמה ימים. הוציאו דוח של יום אחד.');
+const lines=new Map();
+rows.slice(h+1).forEach(r=>{const code=(r[bc]||'').trim(),q=Math.floor(+r[qt]);if(!code||!(q>0))return;
+const l=lines.get(code)||{barcode:code,name:(r[nm]||'').trim(),qty:0};l.qty+=q;lines.set(code,l)});
+return{day:from,lines:[...lines.values()].sort((a,b)=>b.qty-a.qty)}}
+async function openReport(file){
+try{const r=await readReport(await file.arrayBuffer());
+await queue;
+const map=must(await db.from('barcode_map').select('barcode,product_id').eq('store_id',store));
+const done=must(await db.from('sales_imports').select('barcode,qty').eq('branch_id',branch).eq('day',r.day));
+r.lines.forEach(l=>{const m=map.find(x=>x.barcode===l.barcode),same=inv.products.find(p=>p.name===l.name);
+l.pid=m?m.product_id:same?same.id:'';l.done=(done.find(x=>x.barcode===l.barcode)||{}).qty||0});
+rep=r}
+catch(e){rep=null;toast(/barcode_map|sales_imports/.test(e.message)?'הריצו קודם את הקובץ 004_import.sql ב-Supabase.':e.message)}
+drawInv()}
+let importing=false;
+async function runImport(){
+if(importing)return;
+const lines=rep.lines.filter(l=>l.pid&&l.qty>l.done);if(!lines.length)return;
+importing=true;
+try{await queue;
+const res=must(await db.rpc('import_sales',{p_store:store,p_branch:branch,p_day:rep.day,p_lines:lines.map(l=>({barcode:l.barcode,product_id:l.pid,qty:l.qty}))}));
+const missing=res.short.reduce((s,x)=>s+x.missing,0);
+rep=null;await load();await loadInv();
+toast('ירדו '+res.applied+' יחידות מהמלאי.'+(missing?' עוד '+missing+' נמכרו ולא היו רשומות במלאי.':''))}
+catch(e){toast('הייבוא לא בוצע: '+e.message)}
+importing=false}
+function drawImport(box,note){
+note('בחרו את דוח המכירות של יום אחד מהקופה (קובץ Excel).');
+const file=el('input');file.type='file';file.id='impfile';file.accept='.xlsx';file.onchange=()=>{if(file.files[0])openReport(file.files[0])};box.append(file);
+if(!rep)return;
+const ready=rep.lines.filter(l=>l.pid&&l.qty>l.done),total=ready.reduce((s,l)=>s+l.qty-l.done,0);
+note('דוח מ-'+rep.day.split('-').reverse().join('.')+': '+rep.lines.length+' פריטים נמכרו. בחרו לכל פריט שאתם עוקבים אחריו את המוצר המתאים. הבחירה נשמרת לפעם הבאה.');
+const go=el('button',total?'הורדת '+total+' יחידות מהמלאי':'אין מה להוריד','main');go.id='impgo';go.disabled=!total;
+go.onclick=()=>{if(confirm('להוריד '+total+' יחידות מהמלאי לפי הדוח?'))runImport()};box.append(go);
+const prods=[...inv.products].sort((a,b)=>a.name.localeCompare(b.name,'he'));
+[...rep.lines].sort((a,b)=>!!b.pid-!!a.pid).forEach(l=>{
+const c=el('div','','imp'),s=el('select');s.append(new Option('לא במעקב',''));prods.forEach(p=>s.append(new Option(p.name,p.id)));s.value=l.pid;
+s.onchange=()=>{l.pid=s.value;s.blur();const y=scrollY;drawInv();scrollTo(0,y)};
+c.append(el('b',l.name+' × '+l.qty),el('small','ברקוד '+l.barcode+(l.done?', כבר יובאו '+l.done:'')),s);box.append(c)})}
 function renderAlerts(){
 const box=$('alerts');box.textContent='';
 items.forEach(x=>{const n=left(x.d),k=n<0?'expired':n===0?'day':'week';if(n>7||x.handled===k)return;
