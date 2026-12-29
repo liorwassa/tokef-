@@ -250,6 +250,7 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 <div class="mid"><input id="csearch" type="search" placeholder="🔍 חיפוש מוצר או קטגוריה..." aria-label="חיפוש מוצר או קטגוריה"><div id="cats"></div><div id="found"></div></div>
 <div class="bot"><svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C50 70 160 62 240 56S350 40 400 46V80H0Z" fill="#0d2a1c"/><path d="M0 0C50 70 160 62 240 56S350 40 400 46M0 18C60 66 170 70 250 62S360 52 400 66" fill="none" stroke="#c9a664" stroke-width="2.5"/></svg></div>
 </div>
+<dialog id="fp"><form id="fpf"><h2>איפוס סיסמה</h2><p id="fpm" role="status"></p><label>אימייל<input id="fpe" type="email" autocomplete="username" required></label><button class="main" id="fps">שליחת קישור</button><button type="button" id="fpx">סגירה</button></form></dialog>
 <div id="auth"><form id="af">
 <h1>מעקב תוקף</h1>
 <p id="am">התחברו לחנות שלכם</p>
@@ -602,13 +603,14 @@ const name=(row.data&&row.data[0]&&row.data[0].name)||meta.store_name;
 if(name&&name.trim().toLowerCase()!==$('sn').value.trim().toLowerCase()){await db.auth.signOut();$('am').textContent='שם החנות לא תואם לחשבון.';return}
 await enter()}
 $('af').onsubmit=e=>{e.preventDefault();if(recovering)savePassword();else sign(joining)};
-$('forgot').onclick=async()=>{
-const em=$('em');if(!em.value.trim()||!em.checkValidity()){$('am').textContent='כתבו את האימייל שלכם ולחצו שוב על "שכחתי סיסמה".';em.focus();return}
-$('forgot').disabled=true;$('am').textContent='רגע...';
-try{const{error}=await db.auth.resetPasswordForEmail(em.value.trim(),{redirectTo:location.origin+location.pathname});
-$('am').textContent=!error?'אם האימייל רשום אצלנו, נשלח אליו קישור לאיפוס. בדקו גם בספאם.':/rate|seconds/i.test(error.message)?'נשלחו יותר מדי בקשות. נסו שוב מאוחר יותר.':'לא הצלחנו לשלוח: '+error.message}
-catch(e){$('am').textContent='אין תגובה מהשרת. בדקו את האינטרנט ונסו שוב.'}
-$('forgot').disabled=false};
+$('forgot').onclick=()=>{$('fpm').textContent='נשלח אליכם קישור לבחירת סיסמה חדשה.';$('fpe').value=$('em').value.trim();$('fp').showModal()};
+$('fpx').onclick=()=>$('fp').close();
+$('fpf').onsubmit=async e=>{e.preventDefault();
+$('fps').disabled=true;$('fpm').textContent='שולח...';
+try{const{error}=await db.auth.resetPasswordForEmail($('fpe').value.trim(),{redirectTo:location.origin+location.pathname});
+$('fpm').textContent=!error?'אם האימייל רשום אצלנו, נשלח אליו קישור. בדקו גם בספאם.':/rate|seconds/i.test(error.message)?'נשלחו יותר מדי בקשות. נסו שוב מאוחר יותר.':'לא הצלחנו לשלוח: '+error.message}
+catch(x){$('fpm').textContent='אין תגובה מהשרת. בדקו את האינטרנט ונסו שוב.'}
+$('fps').disabled=false};
 function newPasswordForm(){
 ['em','sn','ph'].forEach(id=>{$(id).disabled=true;$(id).closest('label').hidden=true});
 $('forgot').hidden=$('up').hidden=$('back').hidden=true;$('in').textContent='שמירת הסיסמה';$('pw').autocomplete='new-password';
