@@ -223,6 +223,7 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 .cc .tx small{color:#e0bd6c}
 #found h3{color:#f3dfae}#found p{color:var(--mute)}#found .fp{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c45}.fp b{background:linear-gradient(135deg,#f7e3a6,#b98a35);color:#1a1204}
 /* login and signup: same emerald and gold */
+#forgot{background:transparent;border:0;color:#c3b690;text-decoration:underline;text-underline-offset:4px;min-height:2.2rem}#forgot[hidden],#up[hidden]{display:none}
 #auth{background:radial-gradient(120% 28rem at 50% 0,#184c36,transparent) no-repeat,#05100b;color:var(--ink)}
 #auth::after{content:"";position:fixed;left:0;right:0;bottom:0;height:5rem;pointer-events:none;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%2060%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2060C80%2020%20180%2062%20260%2040S370%208%20400%2020V60Z%27%20fill%3D%27%230d3022%27/%3E%3Cpath%20d%3D%27M0%2060C80%2020%20180%2062%20260%2040S370%208%20400%2020M0%2048C90%2012%20180%2052%20270%2028S370%200%20400%206%27%20fill%3D%27none%27%20stroke%3D%27%23d8b56c%27%20stroke-width%3D%271.6%27/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 #af{background:linear-gradient(160deg,#123526,#0a2118);border:1px solid #d8b56c66;box-shadow:0 24px 60px #000a}
@@ -257,6 +258,7 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 <label id="snl">שם החנות<input id="sn" autocomplete="organization"></label>
 <label id="phl" hidden>מספר טלפון<input id="ph" type="tel" autocomplete="tel" placeholder="050-0000000"></label>
 <button class="main" id="in">התחברות</button>
+<button type="button" id="forgot">שכחתי סיסמה</button>
 <button type="button" id="up">חנות חדשה? הרשמה</button>
 <button type="button" id="back" hidden>חזרה לדף הכניסה</button>
 </form></div>
@@ -384,6 +386,8 @@ $('undo').onclick=()=>{if(last){last();save();render()}$('toast').hidden=true};
 $('days').onchange=()=>{save();render()};
 document.addEventListener('visibilitychange',render);
 render();
+// קישור איפוס סיסמה מהמייל: קוראים את הכתובת לפני ש-Supabase מנקה אותה
+const hashAtLoad=location.hash;let recovering=hashAtLoad.includes('type=recovery');
 if(!window.supabase){$('am').textContent='אין חיבור לשרת. בדקו את האינטרנט ופתחו מחדש.';}
 const oops=m=>{toast('תקלה: '+m)};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 const timedFetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
@@ -597,12 +601,35 @@ const row=await db.from('stores').select('name').limit(1);
 const name=(row.data&&row.data[0]&&row.data[0].name)||meta.store_name;
 if(name&&name.trim().toLowerCase()!==$('sn').value.trim().toLowerCase()){await db.auth.signOut();$('am').textContent='שם החנות לא תואם לחשבון.';return}
 await enter()}
-$('af').onsubmit=e=>{e.preventDefault();sign(joining)};
+$('af').onsubmit=e=>{e.preventDefault();if(recovering)savePassword();else sign(joining)};
+$('forgot').onclick=async()=>{
+const em=$('em');if(!em.value.trim()||!em.checkValidity()){$('am').textContent='כתבו את האימייל שלכם ולחצו שוב על "שכחתי סיסמה".';em.focus();return}
+$('forgot').disabled=true;$('am').textContent='רגע...';
+try{const{error}=await db.auth.resetPasswordForEmail(em.value.trim(),{redirectTo:location.origin+location.pathname});
+$('am').textContent=!error?'אם האימייל רשום אצלנו, נשלח אליו קישור לאיפוס. בדקו גם בספאם.':/rate|seconds/i.test(error.message)?'נשלחו יותר מדי בקשות. נסו שוב מאוחר יותר.':'לא הצלחנו לשלוח: '+error.message}
+catch(e){$('am').textContent='אין תגובה מהשרת. בדקו את האינטרנט ונסו שוב.'}
+$('forgot').disabled=false};
+function newPasswordForm(){
+['em','sn','ph'].forEach(id=>{$(id).disabled=true;$(id).closest('label').hidden=true});
+$('forgot').hidden=$('up').hidden=$('back').hidden=true;$('in').textContent='שמירת הסיסמה';$('pw').autocomplete='new-password';
+$('pw').closest('label').firstChild.textContent='סיסמה חדשה (לפחות 6 תווים)';
+$('af').querySelector('h1').textContent='סיסמה חדשה';$('am').textContent='בחרו סיסמה חדשה.'}
+async function savePassword(){
+if(!$('af').reportValidity())return;
+$('am').textContent='רגע...';
+try{const{error}=await db.auth.updateUser({password:$('pw').value});
+if(error){$('am').textContent='לא נשמר: '+error.message;return}
+await db.auth.signOut();try{sessionStorage.setItem('reset','1')}catch(e){}
+location.replace(location.pathname)}
+catch(e){$('am').textContent='אין תגובה מהשרת. נסו שוב.'}}
 let joining=false;
-const mode=j=>{joining=j;$('phl').hidden=!j;$('in').hidden=j;$('up').textContent=j?'הרשמה':'חנות חדשה? הרשמה';$('back').hidden=!j;$('am').textContent=j?'הרשמת חנות חדשה':'התחברו לחנות שלכם';$('af').querySelector('h1').textContent=j?'הרשמה':'מעקב תוקף';$('af').reset()};
+const mode=j=>{joining=j;$('phl').hidden=!j;$('in').hidden=j;$('forgot').hidden=j;$('up').textContent=j?'הרשמה':'חנות חדשה? הרשמה';$('back').hidden=!j;$('am').textContent=j?'הרשמת חנות חדשה':'התחברו לחנות שלכם';$('af').querySelector('h1').textContent=j?'הרשמה':'מעקב תוקף';$('af').reset()};
 $('up').onclick=()=>joining?sign(true):mode(true);$('back').onclick=()=>mode(false);
 $('out').onclick=async()=>{await queue;await db.auth.signOut();location.reload()};
-db.auth.getSession().then(({data})=>{if(data.session){$('am').textContent='טוען את החנות...';enter()}});
+try{if(sessionStorage.getItem('reset')){sessionStorage.removeItem('reset');$('am').textContent='הסיסמה עודכנה. התחברו עם הסיסמה החדשה.'}}catch(e){}
+if(hashAtLoad.includes('error_code='))$('am').textContent='הקישור כבר לא תקף. לחצו שוב על "שכחתי סיסמה".';
+db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&!recovering){recovering=true;$('auth').hidden=false;newPasswordForm()}});
+db.auth.getSession().then(({data})=>{if(recovering){if(data.session)newPasswordForm();else{recovering=false;$('am').textContent='הקישור כבר לא תקף. לחצו שוב על "שכחתי סיסמה".'}}else if(data.session){$('am').textContent='טוען את החנות...';enter()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store&&!busy)load().catch(()=>{})});
 (async()=>{
 let sample=null;try{sample=await window.claude.use('sample')}catch(e){}
