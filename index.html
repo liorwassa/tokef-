@@ -242,7 +242,6 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 </style>
 </head>
 <body>
-<dialog id="pd"><h2>התראות לטלפון</h2><p id="pm">7 ימים לפני שמוצר פג תוקף.</p><button type="button" class="main" id="pon">הפעלת התראות</button><button type="button" id="ptest">שליחת התראת ניסיון</button><button type="button" onclick="this.closest('dialog').close()">סגירה</button></dialog>
 <div id="side" hidden>
 <div class="top"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V62C20 40 45 44 80 44H190C270 44 300 0 400 4V70Z" fill="#f4ece2"/><path d="M190 46C270 46 300 4 400 6M215 44C290 40 320 16 400 17" fill="none" stroke="#c9a664" stroke-width="2.5"/></svg>
 <button type="button" id="sclose" aria-label="סגירה">›</button><h2>קטגוריות</h2>
@@ -263,7 +262,7 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 <button type="button" id="up">חנות חדשה? הרשמה</button>
 <button type="button" id="back" hidden>חזרה לדף הכניסה</button>
 </form></div>
-<header><div class="in"><div class="head"><button type="button" id="burger" aria-label="קטגוריות">☰</button><div class="brand"><h1>ניהול מלאי</h1><small>לנהל מרחוק, לשלוט מקרוב</small></div><button type="button" id="bell" aria-label="התראות" style="margin-inline-start:auto">🔔</button><button type="button" id="out">יציאה</button></div><div class="tabs" id="tabs"></div></div></header>
+<header><div class="in"><div class="head"><button type="button" id="burger" aria-label="קטגוריות">☰</button><div class="brand"><h1>ניהול מלאי</h1><small>לנהל מרחוק, לשלוט מקרוב</small></div><button type="button" id="out">יציאה</button></div><div class="tabs" id="tabs"></div></div></header>
 <main class="in">
 <form id="ai" hidden>
 <div id="top"><b>tupi, סוכן הצ׳אט שלכם</b><button type="button" id="close">למלאי ולקטלוג</button></div>
@@ -561,25 +560,28 @@ box.append(row)})}
 const fn=async action=>{const{data,error}=await db.functions.invoke('smooth-function',{body:{action}});if(error)throw error;return data};
 const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('bell').onclick=()=>$('pd').showModal();
-$('pon').onclick=async()=>{
-if(!supported){$('pm').textContent='באייפון: פתחו ב-Safari, לחצו שיתוף, "הוסף למסך הבית", ופתחו מהאייקון.';return}
-try{
-if(await Notification.requestPermission()!=='granted'){$('pm').textContent='לא ניתן אישור להתראות.';return}
-$('pm').textContent='רגע...';
-const{key}=await fn('key'),reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('סגרו את האפליקציה ופתחו מחדש')),10000))]);
-const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/'));
+let pushKey=null,pushSaved=false,pushBusy=false;
+const loadKey=async()=>pushKey||(pushKey=(await fn('key')).key);
+async function savePush(){
+const reg=await navigator.serviceWorker.ready,raw=atob((await loadKey()).replace(/-/g,'+').replace(/_/g,'/'));
 const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
-must(await db.rpc('save_sub',{s:sub.toJSON()}));$('pm').textContent='ההתראות הופעלו במכשיר הזה.'}
-catch(e){$('pm').textContent='לא הצלחנו להפעיל: '+e.message}};
-$('ptest').onclick=async()=>{$('pm').textContent='שולח...';try{const r=await fn('test');$('pm').textContent=r.sent?'נשלחה. בדקו את ההתראות בטלפון.':'אין מכשיר רשום. לחצו קודם "הפעלת התראות".'}catch(e){$('pm').textContent='השליחה נכשלה: '+e.message}};
+must(await db.rpc('save_sub',{s:sub.toJSON()}));pushSaved=true}
+async function askPush(){
+if(!supported||pushSaved||pushBusy||!$('auth').hidden||Notification.permission==='denied')return;
+pushBusy=true;
+try{if(Notification.permission==='granted'||await Notification.requestPermission()==='granted')await savePush()}
+catch(e){console.warn('push',e)}
+pushBusy=false}
+document.addEventListener('click',askPush,true);
+document.addEventListener('touchend',askPush,true);
 async function enter(){
 try{
 let s=must(await db.from('stores').select('id').limit(1));
 if(!s.length){const name=(await db.auth.getUser()).data.user.user_metadata.store_name||$('sn').value.trim()||'החנות שלי';
 must(await db.rpc('create_store',{store_name:name}));s=must(await db.from('stores').select('id').limit(1))}
 store=s[0].id;branch=must(await db.from('branches').select('id').eq('store_id',store).limit(1))[0].id;
-await load();$('auth').hidden=true}
+await load();$('auth').hidden=true;
+if(supported){loadKey().catch(()=>{});if(Notification.permission==='granted')savePush().catch(()=>{})}}
 catch(e){$('am').textContent=/abort|fetch|load failed/i.test(e.message)?'השרת לא עונה. בדקו את האינטרנט ולחצו שוב על התחברות.':'שגיאה בטעינת החנות: '+e.message}}
 let working=false;
 async function sign(up){
