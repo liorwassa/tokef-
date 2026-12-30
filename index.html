@@ -239,6 +239,19 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 #auth #pw{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23d8b56c%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%2210%22%20width%3D%2216%22%20height%3D%2210%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M8%2010V7a4%204%200%200%201%208%200v3%22/%3E%3C/svg%3E")}
 #auth #sn{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23d8b56c%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2010v10h16V10M3%2010l2-6h14l2%206a3%203%200%200%201-6%200%203%203%200%200%201-6%200%203%203%200%200%201-6%200M10%2020v-5h4v5%22/%3E%3C/svg%3E")}
 #auth #ph{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23d8b56c%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%222.5%22%20width%3D%2212%22%20height%3D%2219%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M11%2018h2%22/%3E%3C/svg%3E")}
+/* invoice scan */
+#scan{width:100%;margin-bottom:12px}
+#sd>button{display:block;width:100%;margin:8px 0 0}
+#sd{max-height:88vh;overflow-y:auto}
+.sr{border:1px solid #d8b56c44;border-radius:14px;padding:10px;margin-bottom:10px}
+.sr small{display:block;opacity:.7;margin-bottom:6px}
+.sr .top{display:flex;gap:8px;align-items:center}
+.sr .top input[type=checkbox]{width:1.4rem;height:1.4rem;flex:none;margin:0}
+.sr .top input:not([type=checkbox]){flex:1;min-width:0;margin:0}
+.sr .two{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:8px}
+.sr .two label{margin:0;min-width:0}
+.sr .two input{width:100%;min-width:0;margin:0;box-sizing:border-box}
+.sr.off{opacity:.45}
 </style>
 </head>
 <body>
@@ -250,6 +263,8 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 <div class="bot"><svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C50 70 160 62 240 56S350 40 400 46V80H0Z" fill="#0d2a1c"/><path d="M0 0C50 70 160 62 240 56S350 40 400 46M0 18C60 66 170 70 250 62S360 52 400 66" fill="none" stroke="#c9a664" stroke-width="2.5"/></svg></div>
 </div>
 <dialog id="fp"><form id="fpf"><h2>איפוס סיסמה</h2><p id="fpm" role="status"></p><label>אימייל<input id="fpe" type="email" autocomplete="username" required></label><button class="main" id="fps">שליחת קישור</button><button type="button" id="fpx">סגירה</button></form></dialog>
+<dialog id="sd"><h2>סריקת חשבונית</h2><p id="sm" role="status"></p><div id="sl"></div>
+<button type="button" class="main" id="sadd">הוספה למלאי</button><button type="button" id="smore">צילום עמוד נוסף</button><button type="button" id="sclear">ניקוי הרשימה</button><button type="button" id="sx">סגירה</button></dialog>
 <div id="auth"><form id="af">
 <h1>מעקב תוקף</h1>
 <p id="am">התחברו לחנות שלכם</p>
@@ -287,6 +302,8 @@ dialog{background:#0f2a1e;color:var(--ink);border:1px solid #d8b56c66}dialog but
 <button id="add" class="main">+ מוצר שלא בקטלוג</button>
 </div>
 <div id="stockView">
+<button type="button" id="scan" class="main">📷 tupi: סריקת חשבונית</button>
+<input type="file" id="sfile" accept="image/*" hidden>
 <div class="bar"><label for="days" id="dl">התראה מראש</label>
 <select id="days" aria-label="ימי התראה מראש"><option value="3">3 ימים</option><option value="7" selected>7 ימים</option><option value="14">14 יום</option><option value="30">30 יום</option></select></div>
 <ul id="list"></ul>
@@ -574,6 +591,58 @@ catch(e){console.warn('push',e)}
 pushBusy=false}
 document.addEventListener('click',askPush,true);
 document.addEventListener('touchend',askPush,true);
+// סריקת חשבונית: מצלמים, בודקים, משלימים תוקף ומוסיפים
+let scan={rows:[],nums:[]},scanning=false;
+const scanKey=()=>'scan-'+store;
+const keep=()=>{try{localStorage.setItem(scanKey(),JSON.stringify(scan))}catch(e){}};
+function drawScan(msg){
+const box=$('sl');box.textContent='';
+scan.rows.forEach(r=>{const c=el('div','','sr'+(r.on?'':' off')),top=el('div','','top'),two=el('div','','two');
+const on=el('input');on.type='checkbox';on.checked=r.on;on.setAttribute('aria-label','להוסיף');on.onchange=()=>{r.on=on.checked;c.classList.toggle('off',!r.on);keep()};
+const n=el('input');n.value=r.n;n.setAttribute('aria-label','שם המוצר');n.oninput=()=>{r.n=n.value;keep()};
+const q=el('input');q.type='number';q.inputMode='numeric';q.min=1;q.value=r.q;q.oninput=()=>{r.q=q.value;keep()};
+const d=el('input');d.type='date';d.value=r.d;d.onchange=d.oninput=()=>{r.d=d.value;keep()};
+const lq=el('label','יחידות'),ld=el('label','תוקף');lq.append(q);ld.append(d);top.append(on,n);two.append(lq,ld);
+c.append(el('small',r.src),top,two);box.append(c)});
+$('sm').textContent=msg!==undefined?msg:scan.rows.length?'בדקו שמות וכמויות והשלימו תאריכי תוקף.':'הרשימה ריקה. צלמו את טבלת המוצרים.';
+$('sadd').hidden=$('sclear').hidden=!scan.rows.length}
+function openScan(){
+try{scan=JSON.parse(localStorage.getItem(scanKey()))||{rows:[],nums:[]}}catch(e){scan={rows:[],nums:[]}}
+if(scanning)return $('sd').showModal();
+if(!scan.rows.length)return $('sfile').click();
+drawScan();$('sd').showModal()}
+const shrink=file=>new Promise((ok,no)=>{const url=URL.createObjectURL(file),im=new Image();
+im.onload=()=>{const k=Math.min(1,2200/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};
+im.onerror=no;im.src=url});
+$('sfile').onchange=async()=>{
+const file=$('sfile').files[0];$('sfile').value='';if(!file||scanning)return;
+scanning=true;$('smore').disabled=true;
+if(!$('sd').open)$('sd').showModal();drawScan('קורא את החשבונית... זה יכול לקחת חצי דקה.');
+let msg;
+try{
+const{data,error}=await db.functions.invoke('scan-invoice',{body:{image:await shrink(file),names:CATALOG.map(c=>c.n),categories:CATS}});
+if(error)throw error;
+if(data.error)msg=data.error;
+else{const rows=data.lines.map(l=>{const cat=CATALOG.find(c=>c.n===l.catalog),units=Math.round((+l.cases||0)*(+l.per_case||1));
+return{on:true,n:cat?cat.n:String(l.text||'').replace(/\([^)]*יח[^)]*\)/,'').trim(),src:'בחשבונית: '+(l.text||'')+' | '+(+l.cases||0)+' × '+(+l.per_case||1),q:units>0?units:1,d:'',k:CATS.includes(l.category)?l.category:''}});
+if(!rows.length)msg='לא מצאתי מוצרים בתמונה. צלמו את הטבלה מקרוב ובאור טוב.';
+else{const again=data.number&&scan.nums.includes(data.number);
+scan.rows.push(...rows);if(data.number&&!again)scan.nums.push(data.number);keep();
+msg=(again?'שימו לב: חשבונית '+data.number+' כבר נסרקה. ':'')+'נמצאו '+rows.length+' מוצרים. בדקו והשלימו תוקף.'}}}
+catch(e){msg='הסריקה לא הגיעה לשרת. בדקו את האינטרנט, ושהפונקציה scan-invoice נפרסה.'}
+scanning=false;$('smore').disabled=false;drawScan(msg)};
+$('scan').onclick=openScan;
+$('smore').onclick=()=>$('sfile').click();
+$('sx').onclick=()=>$('sd').close();
+$('sclear').onclick=()=>{if($('sclear').dataset.sure){delete $('sclear').dataset.sure;$('sclear').textContent='ניקוי הרשימה';scan.rows=[];keep();drawScan()}
+else{$('sclear').dataset.sure=1;$('sclear').textContent='לחצו שוב למחיקה';setTimeout(()=>{delete $('sclear').dataset.sure;$('sclear').textContent='ניקוי הרשימה'},3000)}};
+$('sadd').onclick=()=>{
+const ready=scan.rows.filter(r=>r.on&&r.d&&r.n.trim()&&Number.isInteger(+r.q)&&+r.q>0);
+if(!ready.length){$('sm').textContent='כדי להוסיף, מלאו תאריך תוקף לפחות למוצר אחד.';$('sd').scrollTop=0;return}
+ready.forEach(r=>items.push({n:r.n.trim(),d:r.d,q:+r.q,img:imgOf(r.n.trim()),k:r.k}));
+scan.rows=scan.rows.filter(r=>!ready.includes(r));keep();filter='all';save();render();
+const left=scan.rows.filter(r=>r.on).length;
+drawScan('נוספו '+ready.length+' מוצרים למלאי.'+(left?' נשארו '+left+' שעוד לא מולאו.':''));$('sd').scrollTop=0};
 async function enter(){
 try{
 let s=must(await db.from('stores').select('id').limit(1));
