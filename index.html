@@ -641,11 +641,11 @@ waiting=true;$('tsend').disabled=$('tclip').disabled=true;
 const history=talk.slice(0,-1);
 typing=el('div',image?'רגע, קורא את החשבונית... 👀':'tupi מקליד...','tm wait');$('tlog').append(typing);down();
 let data;
-try{const r=await db.functions.invoke('scan-invoice',{body:{text,image,history,names:CATALOG.map(c=>c.n),categories:CATS,
+try{const r=await db.functions.invoke('smart-api',{body:{text,image,history,names:CATALOG.map(c=>c.n),categories:CATS,
 pending:scan.rows.map((x,i)=>({i,name:x.n,q:x.q,d:x.d})),
 stock:[...items].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,150).map(x=>({name:x.n,q:x.q,d:x.d}))}});
 if(r.error)throw r.error;data=r.data}
-catch(e){data={error:'לא הצלחתי להתחבר 🙈 בדקו את האינטרנט ונסו שוב.'}}
+catch(e){const code=e&&e.context&&e.context.status;data={error:code?'לא הצלחתי להגיע לשרת שלי 🙈 (שגיאה '+code+'). אפשר לנסות שוב?':'לא הצלחתי להתחבר 🙈 בדקו את האינטרנט ונסו שוב.'}}
 typing.remove();waiting=false;$('tsend').disabled=$('tclip').disabled=false;
 if(data.error){say(data.error);drawCard();return}
 (data.dates||[]).forEach(x=>{if(scan.rows[x.i]&&isDate(x.d))scan.rows[x.i].d=x.d});
